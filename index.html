@@ -8,7 +8,12 @@
 <div class="app-shell single-column">
 <!-- Sidebar removed -->
 <main class="main">
-<header class="topbar"><div><h1>FLYWISE</h1><p class="brand-subtitle">Aircraft Load &amp; Trim Calculator</p></div></header>
+<header class="topbar"><div><h1>FLYWISE</h1></div></header>
+<nav class="section-tabs" aria-label="Main sections">
+  <button type="button" class="section-tab active" id="loadTrimTab" aria-pressed="true"><span class="tab-index">01</span><span>Load &amp; Trim</span></button>
+  <button type="button" class="section-tab" id="flightDispatchTab" aria-pressed="false"><span class="tab-index">02</span><span>PERFORMANCE (FLIGHT DISPATCH)</span></button>
+</nav>
+<div id="loadTrimSection">
 <section id="setupView">
   <!-- Setup notice removed -->
   <form id="setupForm" class="panel setup-panel">
@@ -56,8 +61,52 @@
       <!-- Maximum takeoff weight and basic empty weight cards removed -->
     </section>
   </div>
-  <section class="panel table-panel"><div class="panel-heading table-heading"><div><!-- Section number removed. --><h3>Load &amp; trim worksheet</h3><p class="muted">Calculation table using the units selected above.</p></div><!-- Copy table button removed --></div><div class="table-scroll"><table id="calcTable"><thead><tr><th>ITEM</th><th>WEIGHT (<span class="unitLabel">lb</span>)</th><th>ARM (<span id="tableArmUnitLabel">in</span>)</th><th>MOMENT</th></tr></thead><tbody id="tableBody"></tbody><tfoot id="tableFoot"></tfoot></table></div><!-- Worksheet footnote removed as requested. --></section>
+  <section class="panel table-panel"><div class="panel-heading table-heading"><div><!-- Section number removed. --><h3>LOAD &amp; TRIM WORKSHEET</h3><p class="muted">Calculation table using the units selected above.</p></div><!-- Copy table button removed --></div><div class="table-scroll"><table id="calcTable"><thead><tr><th>ITEM</th><th>WEIGHT (<span class="unitLabel">lb</span>)</th><th>ARM (<span id="tableArmUnitLabel">in</span>)</th><th>MOMENT</th></tr></thead><tbody id="tableBody"></tbody><tfoot id="tableFoot"></tfoot></table></div><!-- Worksheet footnote removed as requested. --></section>
   <div class="bottom-note"><strong>Operational reminder:</strong> Confirm the exact POH/AFM revision, aircraft equipment list, fuel quantity, loading limits and approved CG envelope before flight. This calculator does not replace instructor/CFI review.</div>
+</section>
+</div>
+<section id="flightDispatchView" hidden>
+  <div class="section-head dispatch-intro">
+    <div><p class="eyebrow">FLIGHT PLANNING / 02</p><h2>Flight dispatcher</h2></div>
+  </div>
+
+  <section class="panel dispatch-card dispatch-wide-card">
+    <div class="panel-heading"><div><h3>Weather &amp; runway inputs</h3></div></div>
+    <div class="dispatch-sync-note">Aircraft model and take-off weight are automatically taken from your Load &amp; Trim setup. Enter wind direction and runway heading using the same reference (both true or both magnetic).</div>
+    <div class="form-grid dispatch-form weather-inputs">
+      <div class="field"><label for="windDirection">WIND DIRECTION (°)</label><input id="windDirection" type="number" min="0" max="360" step="1" placeholder="e.g. 270"></div>
+      <div class="field"><label for="windSpeed">WIND SPEED (KT)</label><input id="windSpeed" type="number" min="0" step="any" placeholder="e.g. 12"></div>
+      <div class="field"><label for="runwayHeading">RUNWAY HEADING (°)</label><input id="runwayHeading" type="number" min="0" max="360" step="1" placeholder="e.g. 270"></div>
+      <div class="field"><label for="qnh">QNH</label><div class="field-inline qnh-input"><input id="qnh" type="number" min="800" max="1100" step="any" placeholder="e.g. 1013"><select id="qnhUnit" aria-label="QNH pressure unit"><option value="hpa">hPa</option><option value="inhg">inHg</option></select></div></div>
+      <div class="field"><label for="cloudTempUnit">TEMPERATURE UNIT</label><select id="cloudTempUnit"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select></div>
+      <div class="field"><label for="cloudOat">OUTSIDE AIR TEMP</label><input id="cloudOat" type="number" step="any" placeholder="e.g. 24"></div>
+      <div class="field"><label for="cloudDew">DEW POINT</label><input id="cloudDew" type="number" step="any" placeholder="e.g. 16"></div>
+      <div class="field"><label for="cloudElevation">FIELD ELEVATION (FT MSL)</label><input id="cloudElevation" type="number" min="0" step="any" placeholder="e.g. 1200"></div>
+    </div>
+  </section>
+
+  <section class="panel dispatch-card dispatch-wide-card dispatch-answer-card">
+    <div class="panel-heading"><div><h3>Flight dispatch results</h3></div></div>
+    <div class="table-scroll dispatch-table-scroll">
+      <table class="dispatch-results-table">
+        <thead><tr><th>CALCULATION</th><th>RESULT</th><th>REFERENCE / DETAILS</th></tr></thead>
+        <tbody id="dispatchResultsBody">
+          <tr><td>Aircraft model</td><td>—</td><td>Synced from Load &amp; Trim</td></tr>
+          <tr><td>Take-off weight</td><td>—</td><td>Synced from Load &amp; Trim</td></tr>
+          <tr><td>Pressure altitude</td><td>—</td><td>Field elevation + (1013 − QNH) × 30</td></tr>
+          <tr><td>Density altitude</td><td>—</td><td>Worksheet approximation</td></tr>
+          <tr><td>Estimated cloud base</td><td>—</td><td>Feet MSL · temperature/dew-point estimate</td></tr>
+          <tr><td>Headwind component</td><td>—</td><td>Wind/runway vector</td></tr>
+          <tr><td>Crosswind component</td><td>—</td><td>Wind/runway vector</td></tr>
+          <tr><td>Take-off ground roll · wind adjusted</td><td>—</td><td>POH zero-wind chart input + wind correction</td></tr>
+          <tr><td>Landing ground roll · wind adjusted</td><td>—</td><td>POH zero-wind chart input + wind correction</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <p class="source-line">POH references: <a href="https://wayman.edu/files/C172S-G1000-POH.pdf" target="_blank" rel="noopener">C172S Information Manual</a> · <a href="https://www.befa.org/wp-content/uploads/2019/12/POH-Cessna-172R.pdf" target="_blank" rel="noopener">C172R Information Manual</a>.</p>
+  </section>
+  <div class="bottom-note"><strong>Flight dispatch reminder:</strong> These calculations are supplemental planning aids. Use the current approved POH/AFM and an official weather briefing. Pilot judgement and the aircraft-specific limitations always take precedence.</div>
 </section>
 </main></div><div id="toast" class="toast" role="status"></div><script src="./app.js"></script>
 </body></html>
